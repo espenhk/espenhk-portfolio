@@ -122,6 +122,8 @@ export default function ContactCTA({ data = defaultSectionData.contact, anchorId
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={link.label}
+                className="tap-target"
                 whileHover={{ scale: 1.15, y: -2 }}
                 style={{
                   width: 42,
@@ -136,7 +138,7 @@ export default function ContactCTA({ data = defaultSectionData.contact, anchorId
                   cursor: "pointer",
                 }}
               >
-                <Icon size={18} color={link.color} />
+                <Icon size={18} color={link.color} aria-hidden="true" />
               </motion.a>
             );
           })}

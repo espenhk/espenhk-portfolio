@@ -236,6 +236,7 @@ export default function CharacterSheetFull({ data = defaultSectionData.stats, an
                   href={item.link}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="tap-target-text"
                   style={{ fontSize: '0.68rem', opacity: 0.7, color: fg2, textDecoration: 'underline' }}
                 >
                   — {item.detail}

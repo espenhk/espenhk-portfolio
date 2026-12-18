@@ -31,7 +31,7 @@ export default function NowPlaying() {
       <span style={{ fontSize: '0.85rem' }}>{status.emoji}</span>
       <span style={{ opacity: 0.6 }}>{status.label}</span>
       {status.url ? (
-        <a href={status.url} target="_blank" rel="noopener noreferrer" style={{ color: p.accentInk, textDecoration: 'none' }}>
+        <a href={status.url} target="_blank" rel="noopener noreferrer" className="tap-target-text" style={{ color: p.accentInk, textDecoration: 'none' }}>
           {status.value}
         </a>
       ) : (

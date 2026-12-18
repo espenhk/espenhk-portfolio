@@ -1,5 +1,6 @@
 import { Github, Linkedin, Instagram } from "lucide-react";
 import type { ComponentType } from "react";
+import { CURRENT_ROLE_LINE } from "./currentRole";
 
 // Custom SVG icons
 export function MediumIcon({ size = 18, color = "currentColor" }: { size?: number; color?: string }) {
@@ -26,7 +27,7 @@ export interface SocialLink {
 
 export const siteConfig = {
   name: "Espen H. Kristensen",
-  tagline: "Data Engineer @ TRY",
+  tagline: CURRENT_ROLE_LINE,
   bio: "Passionate about data engineering, LLMs and responsible AI. Mathematical background, sports geek, cocktail nerd.",
   profileImage: "https://avatars.githubusercontent.com/u/9382831?v=4",
   logo: "/images/logo-placeholder.svg",

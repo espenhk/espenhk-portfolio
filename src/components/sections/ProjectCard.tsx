@@ -141,20 +141,24 @@ export default function ProjectCard({ project }: { project: Project }) {
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={`${project.title} on GitHub`}
+            className="tap-target"
             style={{ color: fg2 }}
             onClick={e => e.stopPropagation()}
           >
-            <Github size={16} />
+            <Github size={16} aria-hidden="true" />
           </a>
           {project.homepage && (
             <a
               href={project.homepage}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={`${project.title} homepage`}
+              className="tap-target"
               style={{ color: fg2 }}
               onClick={e => e.stopPropagation()}
             >
-              <ExternalLink size={16} />
+              <ExternalLink size={16} aria-hidden="true" />
             </a>
           )}
         </div>

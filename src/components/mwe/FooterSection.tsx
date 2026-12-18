@@ -33,11 +33,13 @@ export default function FooterSection() {
             href={s.url}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={s.label}
+            className="tap-target"
             style={{ color: fg2, transition: 'color 0.2s' }}
             onMouseEnter={e => (e.currentTarget.style.color = hoverColor(s.label))}
             onMouseLeave={e => (e.currentTarget.style.color = fg2)}
           >
-            <s.icon size={18} />
+            <s.icon size={18} aria-hidden="true" />
           </a>
         ))}
       </div>

@@ -75,6 +75,7 @@ function CompactProject({ project, index, visible, theme, isDark }: {
                 rel="noopener noreferrer"
                 onClick={e => e.stopPropagation()}
                 title="Open the live page"
+                className="tap-target-text"
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 4,
                   fontFamily: theme.fonts.mono, fontSize: '0.6rem',
@@ -160,20 +161,24 @@ function CompactProject({ project, index, visible, theme, isDark }: {
                   href={project.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={`${project.title} on GitHub`}
+                  className="tap-target"
                   style={{ color: fg2, display: 'flex', alignItems: 'center', gap: 3 }}
                   onClick={e => e.stopPropagation()}
                 >
-                  <Github size={14} />
+                  <Github size={14} aria-hidden="true" />
                 </a>
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${project.title} live page`}
+                    className="tap-target"
                     style={{ color: fg2, display: 'flex', alignItems: 'center', gap: 3 }}
                     onClick={e => e.stopPropagation()}
                   >
-                    <ExternalLink size={14} />
+                    <ExternalLink size={14} aria-hidden="true" />
                   </a>
                 )}
               </div>
@@ -267,6 +272,7 @@ export default function FeaturedProjects({ data = defaultSectionData.projects, a
           }}>
             <button
               type="button"
+              className="tap-target"
               aria-pressed={liveOnly}
               onClick={() => setLiveOnly(v => !v)}
               style={{
@@ -285,6 +291,7 @@ export default function FeaturedProjects({ data = defaultSectionData.projects, a
               href={PAGES_INDEX_URL}
               target="_blank"
               rel="noopener noreferrer"
+              className="tap-target-text"
               style={{ color: p.tertiaryInk, textDecoration: 'none' }}
             >
               All live project pages →

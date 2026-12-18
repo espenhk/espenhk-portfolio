@@ -54,17 +54,17 @@ src/
 ## 🚀 Getting Started
 
 ```bash
-# Install dependencies
-npm install
+# Install dependencies (bun; never commit a rewritten bun.lock, see AGENTS.md)
+./scripts/install-deps.sh
 
 # Start dev server
-npm run dev
+bun run dev
 
 # Run tests
-npm test
+bun run test
 
 # Production build
-npm run build
+bun run build
 ```
 
 ## 🎨 Theming

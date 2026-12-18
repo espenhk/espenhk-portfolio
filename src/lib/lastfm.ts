@@ -11,7 +11,6 @@ export interface LastTrack {
   nowPlaying: boolean;
 }
 
-/** Parse a user.getrecenttracks JSON response into the latest track, or null. */
 interface RawTrack {
   name?: string;
   url?: string;
@@ -19,6 +18,7 @@ interface RawTrack {
   '@attr'?: { nowplaying?: string };
 }
 
+/** Parse a user.getrecenttracks JSON response into the latest track, or null. */
 export function parseRecentTracks(json: { recenttracks?: { track?: RawTrack | RawTrack[] } } | null | undefined): LastTrack | null {
   const raw = json?.recenttracks?.track;
   const t = Array.isArray(raw) ? raw[0] : raw;

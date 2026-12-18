@@ -1,5 +1,6 @@
 import { useTheme } from '@/context/ThemeContext';
 import { motion } from 'framer-motion';
+import { scrollBehavior } from '@/lib/motion';
 import { useEffect, useRef, useState } from 'react';
 import { publications as fallbackPubs, type Publication } from '@/data/experience';
 import { linkedInPosts } from '@/data/linkedInPosts';
@@ -292,7 +293,7 @@ export default function Publications({ data = defaultSectionData.publications, a
         <button
           type="button"
           aria-label="Scroll posts left"
-          onClick={() => scrollRef.current?.scrollBy({ left: -300, behavior: 'smooth' })}
+          onClick={() => scrollRef.current?.scrollBy({ left: -300, behavior: scrollBehavior() })}
           style={{
             position: 'absolute', left: -4, top: '50%', transform: 'translateY(-50%)',
             width: 36, height: 36, borderRadius: '50%',
@@ -311,7 +312,7 @@ export default function Publications({ data = defaultSectionData.publications, a
         <button
           type="button"
           aria-label="Scroll posts right"
-          onClick={() => scrollRef.current?.scrollBy({ left: 300, behavior: 'smooth' })}
+          onClick={() => scrollRef.current?.scrollBy({ left: 300, behavior: scrollBehavior() })}
           style={{
             position: 'absolute', right: -4, top: '50%', transform: 'translateY(-50%)',
             width: 36, height: 36, borderRadius: '50%',
@@ -436,7 +437,7 @@ export default function Publications({ data = defaultSectionData.publications, a
           <button
             type="button"
             aria-label="Scroll LinkedIn activity left"
-            onClick={() => liScrollRef.current?.scrollBy({ left: -200, behavior: 'smooth' })}
+            onClick={() => liScrollRef.current?.scrollBy({ left: -200, behavior: scrollBehavior() })}
             style={{
               position: 'absolute', left: -4, top: '50%', transform: 'translateY(-50%)',
               width: 28, height: 28, borderRadius: '50%',
@@ -455,7 +456,7 @@ export default function Publications({ data = defaultSectionData.publications, a
           <button
             type="button"
             aria-label="Scroll LinkedIn activity right"
-            onClick={() => liScrollRef.current?.scrollBy({ left: 200, behavior: 'smooth' })}
+            onClick={() => liScrollRef.current?.scrollBy({ left: 200, behavior: scrollBehavior() })}
             style={{
               position: 'absolute', right: -4, top: '50%', transform: 'translateY(-50%)',
               width: 28, height: 28, borderRadius: '50%',

@@ -82,6 +82,7 @@ export default function ContactCTA({ data = defaultSectionData.contact, anchorId
           transition={{ duration: 0.4, delay: 0.2 }}
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.97 }}
+          className="tap-target"
           style={{
             display: "inline-flex",
             alignItems: "center",

@@ -51,8 +51,8 @@ export default function ProjectCard() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <a href="#" aria-label="MyFootballFlags on GitHub" className="tap-target" style={{ color: fg2 }}><Github size={18} aria-hidden="true" /></a>
-          <a href="#" aria-label="MyFootballFlags live page" className="tap-target" style={{ color: fg2 }}><ExternalLink size={18} aria-hidden="true" /></a>
+          <a href="#" style={{ color: fg2 }}><Github size={18} /></a>
+          <a href="#" style={{ color: fg2 }}><ExternalLink size={18} /></a>
         </div>
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 12 }}>

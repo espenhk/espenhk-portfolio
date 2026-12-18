@@ -1,6 +1,6 @@
 import { useTheme } from '@/context/ThemeContext';
 import { useQuery } from '@tanstack/react-query';
-import { fetchGitHubRepos, PAGES_INDEX_URL } from '@/lib/github';
+import { fetchGitHubRepos, GitHubRateLimitError, shouldRetryRepos, PAGES_INDEX_URL } from '@/lib/github';
 import { resolveProjects, configToOverrides, type Project } from '@/lib/resolveProjects';
 import { defaultSectionData } from '@/cms/defaults';
 import type { ProjectsData } from '@/cms/types';
@@ -225,7 +225,7 @@ export default function FeaturedProjects({ data = defaultSectionData.projects, a
     queryKey: ['github-repos', data.githubUsername],
     queryFn: () => fetchGitHubRepos(data.githubUsername),
     staleTime: 1000 * 60 * 30,
-    retry: 2,
+    retry: shouldRetryRepos,
   });
 
   const resolved = repos ? resolveProjects(repos, configToOverrides(data)) : undefined;
@@ -312,7 +312,20 @@ export default function FeaturedProjects({ data = defaultSectionData.projects, a
             fontFamily: theme.fonts.mono,
             fontSize: '0.85rem',
           }}>
-            Failed to load projects. GitHub API may be rate-limited.
+            {error instanceof GitHubRateLimitError
+              ? "Couldn't load projects: GitHub's rate limit was reached. Try again in a little while."
+              : "Couldn't load projects from GitHub right now."}
+          </p>
+        )}
+
+        {projects && projects.length === 0 && !error && (
+          <p style={{
+            textAlign: 'center',
+            color: p.fg2,
+            fontFamily: theme.fonts.mono,
+            fontSize: '0.85rem',
+          }}>
+            No projects to show right now.
           </p>
         )}
 

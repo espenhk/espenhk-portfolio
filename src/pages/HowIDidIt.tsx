@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { SITE_URL } from '@/lib/site';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1384,10 +1385,10 @@ function PageContent() {
       <Helmet>
         <title>How I Built This Site — Espen H. Kristensen</title>
         <meta name="description" content="Behind the scenes: how this portfolio was built with Lovable, from prompt design with Claude to theme system, data integrations, and deploy." />
-        <link rel="canonical" href="https://espenhk.lovable.app/how-i-did-it" />
+        <link rel="canonical" href={`${SITE_URL}/how-i-did-it`} />
         <meta property="og:title" content="How I Built This Site — Espen H. Kristensen" />
         <meta property="og:description" content="Behind-the-scenes write-up of building a portfolio with Lovable: prompt design, theme system, data integrations, and deploy." />
-        <meta property="og:url" content="https://espenhk.lovable.app/how-i-did-it" />
+        <meta property="og:url" content={`${SITE_URL}/how-i-did-it`} />
         <meta property="og:type" content="article" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
@@ -1395,7 +1396,7 @@ function PageContent() {
           "headline": "How I Built This Site",
           "description": "Behind-the-scenes write-up of building a portfolio with Lovable: prompt design, theme system, data integrations, and deploy.",
           "author": { "@type": "Person", "name": "Espen H. Kristensen" },
-          "url": "https://espenhk.lovable.app/how-i-did-it"
+          "url": `${SITE_URL}/how-i-did-it`
         })}</script>
       </Helmet>
       <main style={{ maxWidth: 720, margin: '0 auto' }}>

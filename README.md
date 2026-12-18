@@ -1,4 +1,4 @@
-# espenhk.lovable.app
+# espen.hk
 
 Personal portfolio & CV site for **Espen H. Kristensen** — Data Engineer at TRY.
 

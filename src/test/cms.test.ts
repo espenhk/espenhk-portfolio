@@ -4,6 +4,8 @@ import { resolveCategoryColor } from "@/design-system/categoryColors";
 import { resolvePalette } from "@/design-system/palette";
 import { themes } from "@/config/themes";
 import { makeDefaultDoc } from "@/cms/defaults";
+import type { GitHubRepo } from "@/lib/github";
+import type { StatsData } from "@/cms/types";
 import { configToOverrides, resolveProjects } from "@/lib/resolveProjects";
 
 describe("cms", () => {
@@ -35,7 +37,7 @@ describe("cms", () => {
   });
 
   it("orders featured repos as listed and hides hidden ones", () => {
-    const repo = (name: string) => ({ name, description: `d-${name}`, stargazers_count: 0, forks_count: 0 } as any);
+    const repo = (name: string) => ({ name, description: `d-${name}`, stargazers_count: 0, forks_count: 0 } as unknown as GitHubRepo);
     const out = resolveProjects([repo("a"), repo("b"), repo("c")], configToOverrides({ featured: ["c", "a"], hidden: ["b"] }));
     expect(out.map(p => p.slug)).toEqual(["c", "a"]);
     expect(out[0].title).toBe("c");
@@ -61,15 +63,15 @@ describe("cms", () => {
 
     const stored = makeDefaultDoc();
     const stats = stored.sections.find(s => s.type === "stats")!;
-    (stats.data as any).categories = [{ key: "a", label: "A", color: "#99CCFF" }, { key: "b", label: "B", color: "#abcdef" }];
+    (stats.data as StatsData).categories = [{ key: "a", label: "A", color: "#99CCFF" }, { key: "b", label: "B", color: "#abcdef" }];
     const normalized = normalizeDoc(JSON.parse(JSON.stringify(stored)));
-    const cats = (normalized.sections.find(s => s.type === "stats")!.data as any).categories;
-    expect(cats.map((c: any) => c.color)).toEqual(["tertiary", "#abcdef"]);
+    const cats = (normalized.sections.find(s => s.type === "stats")!.data as StatsData).categories;
+    expect(cats.map(c => c.color)).toEqual(["tertiary", "#abcdef"]);
   });
 
   it("defaults use token names", () => {
     const stats = makeDefaultDoc().sections.find(s => s.type === "stats")!;
-    expect((stats.data as any).categories.map((c: any) => c.color)).toEqual(["tertiary", "secondary", "accent"]);
+    expect((stats.data as StatsData).categories.map(c => c.color)).toEqual(["tertiary", "secondary", "accent"]);
   });
 
   it("resolves category colours through the active theme", () => {

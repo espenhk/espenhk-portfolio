@@ -24,4 +24,4 @@ How this repo fits with the other espenhk repos (github.io index, Pages sites, d
 
 ## Current role
 
-- The current employer and title come from the newest entry in `src/data/experience.ts` via `src/data/currentRole.ts`; taglines, Helmet metadata and `index.html` (filled at build time by the `current-role-html` plugin in `vite.config.ts`) read it from there. `README.md` and `public/llms.txt` are static, so update them by hand when the role changes (a test checks they name the company) — keeps crawler-visible text from drifting from the timeline.
+- The current employer and title come from the newest entry in `src/data/experience.ts` via `src/data/currentRole.ts`; taglines, Helmet metadata and `index.html` (filled at build time by the `current-role-html` plugin in `vite.config.ts`) read it from there. `README.md` and `public/llms.txt` are static, so update them by hand when the role changes (a test checks they name the company). The published CMS document is not covered: Helmet metadata follows its first job, but the hero tagline text and any other stored copy are edited in `/admin` — keeps crawler-visible text from drifting from the timeline.

@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { SITE_URL } from '@/lib/site';
-import { CURRENT_ROLE_SENTENCE } from '@/data/currentRole';
+import { currentJobFromDoc } from '@/data/currentRole';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import { useKonamiCode } from '@/hooks/useKonamiCode';
 import KonamiOverlay from '@/components/KonamiOverlay';
@@ -16,6 +16,8 @@ function PageContent({ doc, loading }: { doc: CmsDoc; loading?: boolean }) {
   const { theme, palette: p } = useTheme();
   const { activated } = useKonamiCode();
   const mainBg = p.pageBg;
+  const job = currentJobFromDoc(doc);
+  const roleSentence = `${job.role} at ${job.company}`;
 
   return (
     <SettingsContext.Provider value={doc.settings}>
@@ -27,10 +29,10 @@ function PageContent({ doc, loading }: { doc: CmsDoc; loading?: boolean }) {
       }}>
         <Helmet>
           <title>Espen H. Kristensen — Data Engineer Portfolio</title>
-          <meta name="description" content={`Portfolio of Espen H. Kristensen, ${CURRENT_ROLE_SENTENCE}. Data engineering, LLMs, responsible AI, projects, and writing.`} />
+          <meta name="description" content={`Portfolio of Espen H. Kristensen, ${roleSentence}. Data engineering, LLMs, responsible AI, projects, and writing.`} />
           <link rel="canonical" href={`${SITE_URL}/`} />
           <meta property="og:title" content="Espen H. Kristensen — Data Engineer Portfolio" />
-          <meta property="og:description" content={`Data engineering, LLMs and responsible AI — projects, writing, and experience from a data engineer, ${CURRENT_ROLE_SENTENCE}.`} />
+          <meta property="og:description" content={`Data engineering, LLMs and responsible AI — projects, writing, and experience from ${job.company}, where Espen works as ${job.role}.`} />
           <meta property="og:url" content={`${SITE_URL}/`} />
         </Helmet>
         <KonamiOverlay active={activated} />

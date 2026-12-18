@@ -29,7 +29,7 @@ export default function NowPlaying() {
       color: fg2,
     }}>
       <span style={{ fontSize: '0.85rem' }}>{status.emoji}</span>
-      <span style={{ opacity: 0.6 }}>{status.label}</span>
+      <span>{status.label}</span>
       {status.url ? (
         <a href={status.url} target="_blank" rel="noopener noreferrer" className="tap-target-text" style={{ color: p.accentInk, textDecoration: 'none' }}>
           {status.value}

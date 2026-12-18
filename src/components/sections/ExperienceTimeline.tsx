@@ -202,7 +202,7 @@ export default function ExperienceTimeline({ data = defaultSectionData.experienc
                     <span style={{ fontFamily: theme.fonts.sans, fontSize: '0.8rem', fontWeight: 600, color: fg }}>
                       {edu.institution}
                     </span>
-                    <span style={{ fontFamily: theme.fonts.mono, fontSize: '0.65rem', color: isDark ? p.secondaryInk : p.accentInk, opacity: p.isStarfleet && !isDark ? 1 : 0.85 }}>
+                    <span style={{ fontFamily: theme.fonts.mono, fontSize: '0.65rem', color: isDark ? p.secondaryInk : p.accentInk }}>
                       {edu.degree}
                     </span>
                   </div>

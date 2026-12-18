@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { SITE_URL } from '@/lib/site';
 import { currentJobFromDoc } from '@/data/currentRole';
@@ -19,6 +20,12 @@ function PageContent({ doc, loading }: { doc: CmsDoc; loading?: boolean }) {
   const job = currentJobFromDoc(doc);
   const roleSentence = `${job.role} at ${job.company}`;
 
+  // Sections render after the CMS document loads, so the browser's own #hash jump on load misses them.
+  useEffect(() => {
+    if (loading || !window.location.hash) return;
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, [loading]);
+
   return (
     <SettingsContext.Provider value={doc.settings}>
       <div style={{
@@ -36,8 +43,9 @@ function PageContent({ doc, loading }: { doc: CmsDoc; loading?: boolean }) {
           <meta property="og:url" content={`${SITE_URL}/`} />
         </Helmet>
         <KonamiOverlay active={activated} />
+        <a href="#main" className="skip-link">Skip to main content</a>
         <NavBar />
-        <main>
+        <main id="main" tabIndex={-1} style={{ outline: 'none' }}>
           {!loading && visibleSections(doc).map(s => (
             <SectionRenderer key={s.id} section={s} anchorId={s.anchorId} />
           ))}

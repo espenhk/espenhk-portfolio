@@ -129,11 +129,13 @@ export default function HeroSection({ data = defaultSectionData.hero, anchorId =
               href={s.url}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={s.label}
+              className="tap-target"
               style={{ color: fg2, transition: `color ${theme.motion.durationFast}` }}
               onMouseEnter={e => (e.currentTarget.style.color = p.accentInk)}
               onMouseLeave={e => (e.currentTarget.style.color = fg2)}
             >
-              <s.icon size={20} />
+              <s.icon size={20} aria-hidden="true" />
             </a>
           ))}
         </div>

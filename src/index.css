@@ -71,6 +71,99 @@
   50% { opacity: 0.4; }
 }
 
+/*
+ * Touch targets: at least 24px everywhere (WCAG 2.5.8), 44px on phones and touch screens.
+ * Sizes grow through min-size and flex centring, so the glyphs and font sizes stay as they are.
+ */
+@layer components {
+  .tap-target {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+  }
+  /* Text links that start at the left of a row keep their alignment. */
+  .tap-target-text {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+  /* A bare icon link inside running text: the negative margin keeps the line height. */
+  .tap-target-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    margin-block: -4px;
+    vertical-align: middle;
+  }
+  @media (max-width: 767px), (pointer: coarse) {
+    .tap-target {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .tap-target-text {
+      min-height: 44px;
+    }
+    .tap-target-inline {
+      min-width: 44px;
+      min-height: 44px;
+      margin-block: -14px;
+    }
+  }
+
+  /* On phones the 44px items and the theme toggle share one row, so the nav pads less and starts at the left. */
+  .site-header {
+    padding: 0 24px;
+  }
+  .site-nav {
+    justify-content: center;
+  }
+  @media (max-width: 767px) {
+    .site-header {
+      padding: 0 8px;
+    }
+    .site-nav {
+      justify-content: flex-start;
+      gap: 0;
+    }
+  }
+
+  /* Keyboard users jump past the fixed nav; the link only shows while it has focus. */
+  .skip-link {
+    position: fixed;
+    top: var(--space-sm);
+    left: var(--space-sm);
+    z-index: 1000;
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--radius-sm);
+    background: var(--ground-deep);
+    color: var(--accent-ink);
+    border: 1px solid var(--accent-ink);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+}
+
+/* Nav links jump to #section, so smooth scrolling lives in CSS rather than a click handler. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+html {
+  scroll-padding-top: var(--nav-height);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
 /* Catch-all for CSS animations and transitions (pulse, Radix/tailwindcss-animate
    enter/exit, hover transitions); framer-motion is handled in lib/motion.ts. */
 @media (prefers-reduced-motion: reduce) {

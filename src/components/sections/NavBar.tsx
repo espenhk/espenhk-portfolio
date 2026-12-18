@@ -1,6 +1,7 @@
 import { useTheme } from '@/context/ThemeContext';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { scrollBehavior } from '@/lib/motion';
 import { Sun, Moon } from 'lucide-react';
 
 const navItems = [
@@ -36,7 +37,7 @@ export default function NavBar() {
   }, []);
 
   const handleClick = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(id)?.scrollIntoView({ behavior: scrollBehavior() });
   };
 
   const bg = scrolled ? p.navScrolled : 'transparent';

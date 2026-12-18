@@ -29,6 +29,14 @@ export function liveUrl(repo: Pick<GitHubRepo, 'name' | 'homepage' | 'has_pages'
   return repo.has_pages ? `${PAGES_INDEX_URL}${repo.name}/` : null;
 }
 
+/** GitHub refused the very first request (rate limit): there is nothing to show, not even partial results. */
+export class GitHubRateLimitError extends Error {
+  constructor() {
+    super('GitHub API rate limit reached');
+    this.name = 'GitHubRateLimitError';
+  }
+}
+
 export async function fetchGitHubRepos(username: string): Promise<GitHubRepo[]> {
   const allRepos: GitHubRepo[] = [];
   let page = 1;
@@ -40,6 +48,7 @@ export async function fetchGitHubRepos(username: string): Promise<GitHubRepo[]> 
 
     if (!res.ok) {
       if (res.status === 403) {
+        if (page === 1) throw new GitHubRateLimitError();
         console.warn('GitHub API rate limit reached, returning partial results');
         break;
       }

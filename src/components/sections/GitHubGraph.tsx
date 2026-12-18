@@ -36,6 +36,9 @@ export default function GitHubGraph({ username = siteConfig.githubUsername }: { 
           justifyContent: 'center',
           overflowX: 'auto',
           paddingBottom: 4,
+          color: fg2,
+          fontFamily: theme.fonts.mono,
+          fontSize: '0.8rem',
         }}>
           <GitHubCalendar
             username={username}
@@ -44,6 +47,7 @@ export default function GitHubGraph({ username = siteConfig.githubUsername }: { 
             fontSize={11}
             blockSize={10}
             blockMargin={3}
+            errorMessage="Contribution graph unavailable right now."
             labels={{
               totalCount: '{{count}} contributions in the last year',
             }}

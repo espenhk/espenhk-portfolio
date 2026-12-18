@@ -8,6 +8,7 @@ import { defaultSectionData } from '@/cms/defaults';
 import type { PublicationsData } from '@/cms/types';
 import { ExternalLink, BookOpen, Layers, ThumbsUp, MessageCircle } from 'lucide-react';
 import { tint, type Palette } from '@/design-system/palette';
+import FallbackImage from '@/components/FallbackImage';
 
 function getYouTubeId(url: string): string | null {
   const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
@@ -166,6 +167,14 @@ export default function Publications({ data = defaultSectionData.publications, a
             const ytId = pub.type === 'video' ? getYouTubeId(pub.url) : null;
             const isVideo = !!ytId;
             const hasHero = !!pub.heroImage;
+            const placeholderBg = isDark
+              ? `linear-gradient(135deg, ${tint(color, 8)}, ${tint(color, 3)})`
+              : `linear-gradient(135deg, ${tint(color, 6)}, ${tint(color, 2)})`;
+            const placeholderIcon = (
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {pub.type === 'series' ? <Layers size={32} color={colorInk} style={{ opacity: 0.4 }} /> : <BookOpen size={32} color={colorInk} style={{ opacity: 0.4 }} />}
+              </div>
+            );
 
             return (
               <motion.div
@@ -211,8 +220,9 @@ export default function Publications({ data = defaultSectionData.publications, a
                       position: 'relative',
                     }}
                   >
-                    <img
-                      src={pub.heroImage}
+                    <FallbackImage
+                      src={pub.heroImage ?? ''}
+                      fallback={<div style={{ position: 'absolute', inset: 0, background: placeholderBg }}>{placeholderIcon}</div>}
                       alt={pub.title}
                       loading="lazy"
                       style={{
@@ -250,15 +260,11 @@ export default function Publications({ data = defaultSectionData.publications, a
                     rel="noopener noreferrer"
                     style={{
                       display: 'block', height: 120,
-                      background: isDark
-                        ? `linear-gradient(135deg, ${tint(color, 8)}, ${tint(color, 3)})`
-                        : `linear-gradient(135deg, ${tint(color, 6)}, ${tint(color, 2)})`,
+                      background: placeholderBg,
                       position: 'relative', overflow: 'hidden',
                     }}
                   >
-                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      {pub.type === 'series' ? <Layers size={32} color={colorInk} style={{ opacity: 0.4 }} /> : <BookOpen size={32} color={colorInk} style={{ opacity: 0.4 }} />}
-                    </div>
+                    {placeholderIcon}
                     <div style={{ position: 'absolute', top: 8, right: 8, width: 24, height: 24, borderRadius: '50%', background: p.scrim, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <ExternalLink size={12} color={p.onScrim} />
                     </div>

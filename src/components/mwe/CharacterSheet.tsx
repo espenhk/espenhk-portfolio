@@ -2,6 +2,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { tint } from '@/design-system/palette';
+import FallbackImage from '@/components/FallbackImage';
 
 const stats = [
   { label: 'Python', value: 90, category: 'language' },
@@ -44,8 +45,9 @@ export default function CharacterSheet() {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
-        <img
+        <FallbackImage
           src="https://avatars.githubusercontent.com/u/9327813?v=4"
+          fallback={<div aria-hidden style={{ width: 60, height: 60, flexShrink: 0, borderRadius: theme.radii.full, border: `2px solid ${p.accent}`, background: tint(p.accent, 12) }} />}
           alt="Portrait"
           style={{
             width: 60, height: 60,

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pypdf"]
+# ///
 """
 CV PDF → JSON Resume converter.
 
@@ -6,8 +10,8 @@ Extracts text from a PDF CV and uses AI to produce structured JSON
 matching the schema in scripts/resume-schema.json.
 
 Usage:
-    python scripts/parse-cv.py path/to/cv.pdf
-    python scripts/parse-cv.py path/to/cv.pdf --out resume.json
+    uv run scripts/parse-cv.py path/to/cv.pdf
+    uv run scripts/parse-cv.py path/to/cv.pdf --out resume.json
 
 The output can be fed directly into the TypeScript importer:
     npx tsx scripts/import-resume.ts resume.json --out src/data/experience.ts
@@ -43,7 +47,7 @@ def extract_text_from_pdf(pdf_path: str) -> str:
             pages.append(f"--- Page {i+1} ---\n{text}")
         return "\n\n".join(pages)
     except ImportError:
-        print("ERROR: Install pypdf (`pip install pypdf`) or ensure pdftotext is available.", file=sys.stderr)
+        print("ERROR: pypdf is missing and pdftotext is not available; run via `uv run scripts/parse-cv.py`.", file=sys.stderr)
         sys.exit(1)
 
 

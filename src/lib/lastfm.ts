@@ -12,7 +12,14 @@ export interface LastTrack {
 }
 
 /** Parse a user.getrecenttracks JSON response into the latest track, or null. */
-export function parseRecentTracks(json: any): LastTrack | null {
+interface RawTrack {
+  name?: string;
+  url?: string;
+  artist?: { '#text'?: string; name?: string };
+  '@attr'?: { nowplaying?: string };
+}
+
+export function parseRecentTracks(json: { recenttracks?: { track?: RawTrack | RawTrack[] } } | null | undefined): LastTrack | null {
   const raw = json?.recenttracks?.track;
   const t = Array.isArray(raw) ? raw[0] : raw;
   if (!t || !t.name) return null;

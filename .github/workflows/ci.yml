@@ -1,4 +1,4 @@
-# Build + tests on every PR and on every push to main.
+# Lint, type check, build + tests on every PR and on every push to main.
 # Lovable commits straight to main without running tests, so this is the guard that catches
 # colour literals, hand-edited design tokens and broken contrast (src/test/design-tokens.test.ts, src/test/test_starfleet_tokens.py).
 name: CI
@@ -65,6 +65,12 @@ jobs:
       # copy, tokens.css matches what the generator makes from it, and every contrast pair passes.
       - name: Design tokens match the design system (drift + contrast)
         run: bun run tokens:test
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Type check (strict)
+        run: bun run typecheck
 
       - name: Build
         run: bun run build

@@ -15,6 +15,15 @@ function estimateReadTime(html: string): number {
   return Math.max(1, Math.round(words / 230));
 }
 
+interface RssItem {
+  title: string;
+  link: string;
+  pubDate: string;
+  description?: string;
+  thumbnail?: string;
+  content?: string;
+}
+
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr);
   return `${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
@@ -25,7 +34,7 @@ export async function fetchMediumArticles(user = 'espenhk'): Promise<Publication
     const res = await fetch(mediumRss(user));
     const data = await res.json();
     if (data.status !== 'ok' || !data.items) return [];
-    return data.items.map((item: any) => ({
+    return data.items.map((item: RssItem) => ({
       title: item.title,
       url: item.link,
       date: formatDate(item.pubDate),
@@ -57,7 +66,7 @@ export async function fetchYouTubeVideos(channel = 'UCS4IaI0EFrvHRk45XVYgzjw'): 
     const res = await fetch(youtubeRss(channel));
     const data = await res.json();
     if (data.status !== 'ok' || !data.items) return [];
-    return data.items.map((item: any) => {
+    return data.items.map((item: RssItem) => {
       const vid = getYtId(item.link);
       return {
         title: item.title,

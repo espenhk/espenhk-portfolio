@@ -1,5 +1,5 @@
 import { Github, Linkedin, Instagram } from "lucide-react";
-import type { ComponentType } from "react";
+import type { ReactNode } from "react";
 
 // Custom SVG icons
 export function MediumIcon({ size = 18, color = "currentColor" }: { size?: number; color?: string }) {
@@ -19,7 +19,7 @@ export function BlueskyIcon({ size = 18, color = "currentColor" }: { size?: numb
 }
 
 export interface SocialLink {
-  icon: ComponentType<any>;
+  icon: (props: { size?: number }) => ReactNode;
   url: string;
   label: string;
 }

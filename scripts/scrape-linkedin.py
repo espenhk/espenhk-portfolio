@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["playwright>=1.58,<2"]
+# ///
 """
 Scrape LinkedIn recent activity and update src/data/linkedInPosts.ts.
 
 Usage:
-    python scripts/scrape-linkedin.py
+    uv run scripts/scrape-linkedin.py
 
 Requirements:
-    pip install playwright
-    playwright install chromium
+    uv run reads the dependencies from the script header above; run
+    `uvx playwright install chromium` once for the browser.
 
 The script opens a real Chromium window. If you are not already logged in to
 LinkedIn, sign in when the browser opens — the script will wait for the page

@@ -32,7 +32,7 @@ try:
 except ImportError:
     sys.exit(
         "playwright is not installed.\n"
-        "Run:  pip install playwright && playwright install chromium"
+        "Run:  uv run scripts/scrape-linkedin.py  (then once: uvx playwright install chromium)"
     )
 
 ACTIVITY_URL = "https://www.linkedin.com/in/espenhk/recent-activity/all/"

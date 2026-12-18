@@ -1,6 +1,6 @@
 # espen.hk
 
-Personal portfolio & CV site for **Espen H. Kristensen** — Data Engineer at TRY.
+Personal portfolio & CV site for **Espen H. Kristensen** — Manager at PwC Norway.
 
 🔗 **Live:** [espen.hk](https://espen.hk)
 

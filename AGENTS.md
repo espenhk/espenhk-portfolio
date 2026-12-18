@@ -21,3 +21,7 @@ How this repo fits with the other espenhk repos (github.io index, Pages sites, d
 - CI (`.github/workflows/ci.yml`) runs lint, `bun run typecheck` (TypeScript `strict`), build, tests and the design-sync drift test (`bun run tokens:test`: verbatim `tokens.json`, `tokens.css` regeneration, WCAG contrast) on every PR and push to `main` — Lovable commits straight to `main` untested, so CI is what notices when its changes break the rules.
 - Install with `./scripts/install-deps.sh`, never by committing a rewritten `bun.lock` — the lockfile belongs to Lovable and points at its private npm cache.
 - Never run the built-in Claude Code `/design-sync` (component library → Claude Design) for Starfleet — it goes code → design system and would lock the system read-only; the personal design-sync skill (design system → tokens in this repo) is the one to use. Flow: design system → tokens → GitHub → Lovable.
+
+## Current role
+
+- The current employer and title come from the newest entry in `src/data/experience.ts` via `src/data/currentRole.ts`; taglines, Helmet metadata and `index.html` (filled at build time by the `current-role-html` plugin in `vite.config.ts`) read it from there. `README.md` and `public/llms.txt` are static, so update them by hand when the role changes (a test checks they name the company). The published CMS document is not covered: Helmet metadata follows its first job, but the hero tagline text and any other stored copy are edited in `/admin` — keeps crawler-visible text from drifting from the timeline.

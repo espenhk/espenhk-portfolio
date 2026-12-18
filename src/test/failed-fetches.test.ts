@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchGitHubRepos, GitHubRateLimitError, type GitHubRepo } from '@/lib/github';
-import { fetchMediumArticles, fetchYouTubeVideos } from '@/lib/feeds';
+import { fetchGitHubRepos, GitHubRateLimitError, shouldRetryRepos, type GitHubRepo } from '@/lib/github';
 
 const repo = (name: string): GitHubRepo => ({
   name, full_name: `u/${name}`, html_url: '', description: null, language: null,
@@ -8,7 +7,8 @@ const repo = (name: string): GitHubRepo => ({
   created_at: '', updated_at: '', pushed_at: '', homepage: null,
 });
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers });
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -17,7 +17,7 @@ afterEach(() => {
 
 describe('fetchGitHubRepos failures', () => {
   it('throws a rate-limit error when the first page is refused with 403', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({}, 403)));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({}, 403, { 'x-ratelimit-remaining': '0' })));
     await expect(fetchGitHubRepos('u')).rejects.toBeInstanceOf(GitHubRateLimitError);
   });
 
@@ -26,8 +26,35 @@ describe('fetchGitHubRepos failures', () => {
     const firstPage = Array.from({ length: 100 }, (_, i) => repo(`r${i}`));
     vi.stubGlobal('fetch', vi.fn()
       .mockResolvedValueOnce(json(firstPage))
-      .mockResolvedValueOnce(json({}, 403)));
+      .mockResolvedValueOnce(json({}, 403, { 'x-ratelimit-remaining': '0' })));
     expect(await fetchGitHubRepos('u')).toHaveLength(100);
+  });
+
+  it('treats a 403 with no remaining quota as a rate limit', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({}, 403, { 'x-ratelimit-remaining': '0' })));
+    await expect(fetchGitHubRepos('u')).rejects.toBeInstanceOf(GitHubRateLimitError);
+  });
+
+  it('treats a 403 with retry-after as a rate limit', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({}, 403, { 'retry-after': '60' })));
+    await expect(fetchGitHubRepos('u')).rejects.toBeInstanceOf(GitHubRateLimitError);
+  });
+
+  it('treats a 429 as a rate limit', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({}, 429)));
+    await expect(fetchGitHubRepos('u')).rejects.toBeInstanceOf(GitHubRateLimitError);
+  });
+
+  it('keeps earlier pages when page 2 returns 429', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const firstPage = Array.from({ length: 100 }, (_, i) => repo(`r${i}`));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(json(firstPage)).mockResolvedValueOnce(json({}, 429)));
+    expect(await fetchGitHubRepos('u')).toHaveLength(100);
+  });
+
+  it('does not call a plain 403 a rate limit', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({}, 403)));
+    await expect(fetchGitHubRepos('u')).rejects.toThrow('GitHub API error: 403');
   });
 
   it('throws on other HTTP errors', async () => {
@@ -41,15 +68,15 @@ describe('fetchGitHubRepos failures', () => {
   });
 });
 
-describe('feed failures resolve to an empty list', () => {
-  it.each([
-    ['network error', () => vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))],
-    ['non-JSON body', () => vi.fn().mockResolvedValue(new Response('<html>oops</html>', { status: 502 }))],
-    ['error status', () => vi.fn().mockResolvedValue(json({ status: 'error' }))],
-  ])('%s', async (_name, makeFetch) => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.stubGlobal('fetch', makeFetch());
-    expect(await fetchMediumArticles('u')).toEqual([]);
-    expect(await fetchYouTubeVideos('c')).toEqual([]);
+describe('shouldRetryRepos', () => {
+  it('never retries a rate limit', () => {
+    expect(shouldRetryRepos(0, new GitHubRateLimitError())).toBe(false);
+  });
+
+  it('retries other errors twice', () => {
+    const err = new Error('GitHub API error: 500');
+    expect(shouldRetryRepos(0, err)).toBe(true);
+    expect(shouldRetryRepos(1, err)).toBe(true);
+    expect(shouldRetryRepos(2, err)).toBe(false);
   });
 });

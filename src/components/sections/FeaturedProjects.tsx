@@ -1,6 +1,6 @@
 import { useTheme } from '@/context/ThemeContext';
 import { useQuery } from '@tanstack/react-query';
-import { fetchGitHubRepos, GitHubRateLimitError, PAGES_INDEX_URL } from '@/lib/github';
+import { fetchGitHubRepos, GitHubRateLimitError, shouldRetryRepos, PAGES_INDEX_URL } from '@/lib/github';
 import { resolveProjects, configToOverrides, type Project } from '@/lib/resolveProjects';
 import { defaultSectionData } from '@/cms/defaults';
 import type { ProjectsData } from '@/cms/types';
@@ -225,7 +225,7 @@ export default function FeaturedProjects({ data = defaultSectionData.projects, a
     queryKey: ['github-repos', data.githubUsername],
     queryFn: () => fetchGitHubRepos(data.githubUsername),
     staleTime: 1000 * 60 * 30,
-    retry: (count, err) => !(err instanceof GitHubRateLimitError) && count < 2,
+    retry: shouldRetryRepos,
   });
 
   const resolved = repos ? resolveProjects(repos, configToOverrides(data)) : undefined;

@@ -37,6 +37,17 @@ export class GitHubRateLimitError extends Error {
   }
 }
 
+/** 429, or a 403 carrying GitHub's rate-limit signals; any other 403 (e.g. blocked access) is a plain error. */
+function isRateLimited(res: Response): boolean {
+  if (res.status === 429) return true;
+  return res.status === 403 && (res.headers.get('x-ratelimit-remaining') === '0' || res.headers.has('retry-after'));
+}
+
+/** Rate limits will not clear within react-query's quick retries; other errors get two. */
+export function shouldRetryRepos(failureCount: number, error: Error): boolean {
+  return !(error instanceof GitHubRateLimitError) && failureCount < 2;
+}
+
 export async function fetchGitHubRepos(username: string): Promise<GitHubRepo[]> {
   const allRepos: GitHubRepo[] = [];
   let page = 1;
@@ -47,7 +58,7 @@ export async function fetchGitHubRepos(username: string): Promise<GitHubRepo[]> 
     const res = await fetch(url);
 
     if (!res.ok) {
-      if (res.status === 403) {
+      if (isRateLimited(res)) {
         if (page === 1) throw new GitHubRateLimitError();
         console.warn('GitHub API rate limit reached, returning partial results');
         break;

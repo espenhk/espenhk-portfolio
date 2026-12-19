@@ -1,5 +1,6 @@
 import { useTheme } from '@/context/ThemeContext';
 import { motion } from 'framer-motion';
+import { scrollBehavior } from '@/lib/motion';
 import { useEffect, useRef, useState } from 'react';
 import { publications as fallbackPubs, type Publication } from '@/data/experience';
 import { linkedInPosts } from '@/data/linkedInPosts';
@@ -8,6 +9,7 @@ import { defaultSectionData } from '@/cms/defaults';
 import type { PublicationsData } from '@/cms/types';
 import { ExternalLink, BookOpen, Layers, ThumbsUp, MessageCircle } from 'lucide-react';
 import { tint, type Palette } from '@/design-system/palette';
+import FallbackImage from '@/components/FallbackImage';
 
 function getYouTubeId(url: string): string | null {
   const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
@@ -166,6 +168,14 @@ export default function Publications({ data = defaultSectionData.publications, a
             const ytId = pub.type === 'video' ? getYouTubeId(pub.url) : null;
             const isVideo = !!ytId;
             const hasHero = !!pub.heroImage;
+            const placeholderBg = isDark
+              ? `linear-gradient(135deg, ${tint(color, 8)}, ${tint(color, 3)})`
+              : `linear-gradient(135deg, ${tint(color, 6)}, ${tint(color, 2)})`;
+            const placeholderIcon = (
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {pub.type === 'series' ? <Layers size={32} color={colorInk} style={{ opacity: 0.4 }} /> : <BookOpen size={32} color={colorInk} style={{ opacity: 0.4 }} />}
+              </div>
+            );
 
             return (
               <motion.div
@@ -204,6 +214,8 @@ export default function Publications({ data = defaultSectionData.publications, a
                     href={pub.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    tabIndex={-1}
+                    aria-hidden="true"
                     style={{
                       display: 'block',
                       height: 160,
@@ -211,8 +223,9 @@ export default function Publications({ data = defaultSectionData.publications, a
                       position: 'relative',
                     }}
                   >
-                    <img
-                      src={pub.heroImage}
+                    <FallbackImage
+                      src={pub.heroImage ?? ''}
+                      fallback={<div style={{ position: 'absolute', inset: 0, background: placeholderBg }}>{placeholderIcon}</div>}
                       alt={pub.title}
                       loading="lazy"
                       style={{
@@ -248,17 +261,15 @@ export default function Publications({ data = defaultSectionData.publications, a
                     href={pub.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    tabIndex={-1}
+                    aria-hidden="true"
                     style={{
                       display: 'block', height: 120,
-                      background: isDark
-                        ? `linear-gradient(135deg, ${tint(color, 8)}, ${tint(color, 3)})`
-                        : `linear-gradient(135deg, ${tint(color, 6)}, ${tint(color, 2)})`,
+                      background: placeholderBg,
                       position: 'relative', overflow: 'hidden',
                     }}
                   >
-                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      {pub.type === 'series' ? <Layers size={32} color={colorInk} style={{ opacity: 0.4 }} /> : <BookOpen size={32} color={colorInk} style={{ opacity: 0.4 }} />}
-                    </div>
+                    {placeholderIcon}
                     <div style={{ position: 'absolute', top: 8, right: 8, width: 24, height: 24, borderRadius: '50%', background: p.scrim, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <ExternalLink size={12} color={p.onScrim} />
                     </div>
@@ -273,7 +284,7 @@ export default function Publications({ data = defaultSectionData.publications, a
                     {pub.readTimeMin && <span style={{ fontFamily: theme.fonts.mono, fontSize: '0.6rem', color: fg2 }}>· {pub.readTimeMin} min read</span>}
                     {pub.durationSec && <span style={{ fontFamily: theme.fonts.mono, fontSize: '0.6rem', color: fg2 }}>· {Math.floor(pub.durationSec / 60)}:{String(pub.durationSec % 60).padStart(2, '0')}</span>}
                   </div>
-                  <a href={pub.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
+                  <a href={pub.url} target="_blank" rel="noopener noreferrer" className="tap-target-text" style={{ textDecoration: 'none' }}>
                     <h3 style={{ fontFamily: theme.fonts.sans, fontSize: '0.82rem', fontWeight: 600, color: fg, lineHeight: 1.35, marginBottom: 4 }}>{pub.title}</h3>
                   </a>
                   <p style={{ fontFamily: theme.fonts.sans, fontSize: '0.72rem', color: fg2, lineHeight: 1.45, flex: 1 }}>{pub.description}</p>
@@ -286,7 +297,9 @@ export default function Publications({ data = defaultSectionData.publications, a
         {/* Scroll arrows */}
         {transScrolled && (
         <button
-          onClick={() => scrollRef.current?.scrollBy({ left: -300, behavior: 'smooth' })}
+          type="button"
+          aria-label="Scroll posts left"
+          onClick={() => scrollRef.current?.scrollBy({ left: -300, behavior: scrollBehavior() })}
           style={{
             position: 'absolute', left: -4, top: '50%', transform: 'translateY(-50%)',
             width: 36, height: 36, borderRadius: '50%',
@@ -295,15 +308,17 @@ export default function Publications({ data = defaultSectionData.publications, a
             alignItems: 'center', justifyContent: 'center',
             color: arrowInk, transition: 'opacity 0.2s',
           }}
-          className="scroll-arrow"
+          className="scroll-arrow tap-target"
           onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
           onMouseLeave={e => (e.currentTarget.style.opacity = '0.8')}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6"/></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
         )}
         <button
-          onClick={() => scrollRef.current?.scrollBy({ left: 300, behavior: 'smooth' })}
+          type="button"
+          aria-label="Scroll posts right"
+          onClick={() => scrollRef.current?.scrollBy({ left: 300, behavior: scrollBehavior() })}
           style={{
             position: 'absolute', right: -4, top: '50%', transform: 'translateY(-50%)',
             width: 36, height: 36, borderRadius: '50%',
@@ -312,11 +327,11 @@ export default function Publications({ data = defaultSectionData.publications, a
             alignItems: 'center', justifyContent: 'center',
             color: arrowInk, transition: 'opacity 0.2s',
           }}
-          className="scroll-arrow"
+          className="scroll-arrow tap-target"
           onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
           onMouseLeave={e => (e.currentTarget.style.opacity = '0.8')}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
         </button>
         </div>
 
@@ -426,7 +441,9 @@ export default function Publications({ data = defaultSectionData.publications, a
           {/* LinkedIn scroll arrows */}
           {liScrolled && (
           <button
-            onClick={() => liScrollRef.current?.scrollBy({ left: -200, behavior: 'smooth' })}
+            type="button"
+            aria-label="Scroll LinkedIn activity left"
+            onClick={() => liScrollRef.current?.scrollBy({ left: -200, behavior: scrollBehavior() })}
             style={{
               position: 'absolute', left: -4, top: '50%', transform: 'translateY(-50%)',
               width: 28, height: 28, borderRadius: '50%',
@@ -435,15 +452,17 @@ export default function Publications({ data = defaultSectionData.publications, a
               alignItems: 'center', justifyContent: 'center',
               color: arrowInk, transition: 'opacity 0.2s',
             }}
-            className="li-arrow"
+            className="li-arrow tap-target"
             onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
             onMouseLeave={e => (e.currentTarget.style.opacity = '0.8')}
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6"/></svg>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
           )}
           <button
-            onClick={() => liScrollRef.current?.scrollBy({ left: 200, behavior: 'smooth' })}
+            type="button"
+            aria-label="Scroll LinkedIn activity right"
+            onClick={() => liScrollRef.current?.scrollBy({ left: 200, behavior: scrollBehavior() })}
             style={{
               position: 'absolute', right: -4, top: '50%', transform: 'translateY(-50%)',
               width: 28, height: 28, borderRadius: '50%',
@@ -452,11 +471,11 @@ export default function Publications({ data = defaultSectionData.publications, a
               alignItems: 'center', justifyContent: 'center',
               color: arrowInk, transition: 'opacity 0.2s',
             }}
-            className="li-arrow"
+            className="li-arrow tap-target"
             onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
             onMouseLeave={e => (e.currentTarget.style.opacity = '0.8')}
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
           </button>
           </div>
         </div>

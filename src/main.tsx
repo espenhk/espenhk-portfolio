@@ -1,10 +1,16 @@
 import { createRoot } from "react-dom/client";
+import { MotionConfig } from "framer-motion";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";
+import { syncMotionPreference } from "./lib/motion.ts";
 import "./index.css";
+
+syncMotionPreference();
 
 createRoot(document.getElementById("root")!).render(
   <HelmetProvider>
-    <App />
+    <MotionConfig reducedMotion="user">
+      <App />
+    </MotionConfig>
   </HelmetProvider>
 );

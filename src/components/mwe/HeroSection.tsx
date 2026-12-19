@@ -7,6 +7,7 @@ import type { HeroData, HeroPartKey } from '@/cms/types';
 import { normalizeHeroParts } from '@/cms/resolve';
 import NowPlaying from './NowPlaying';
 import { tint } from '@/design-system/palette';
+import FallbackImage from '@/components/FallbackImage';
 
 // Starfield star positions/sizes are layout data, not design tokens (see design system README,
 // "Ikke synkronisert"); the colours come from tokens. `--stat-label` is the near-white star colour.
@@ -37,8 +38,9 @@ export default function HeroSection({ data = defaultSectionData.hero, anchorId =
   const renderPart = (key: HeroPartKey, isLast: boolean): ReactNode => {
     switch (key) {
       case 'avatar': return (
-        <img
+        <FallbackImage
           src={data.profileImage}
+          fallback={<div aria-hidden style={{ width: 140, height: 140, borderRadius: theme.radii.full, margin: '0 auto 24px', border: `2px solid ${p.accent}`, background: tint(p.accent, 12) }} />}
           alt={settings.name}
           width={140}
           height={140}
@@ -129,11 +131,13 @@ export default function HeroSection({ data = defaultSectionData.hero, anchorId =
               href={s.url}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={s.label}
+              className="tap-target"
               style={{ color: fg2, transition: `color ${theme.motion.durationFast}` }}
               onMouseEnter={e => (e.currentTarget.style.color = p.accentInk)}
               onMouseLeave={e => (e.currentTarget.style.color = fg2)}
             >
-              <s.icon size={20} />
+              <s.icon size={20} aria-hidden="true" />
             </a>
           ))}
         </div>

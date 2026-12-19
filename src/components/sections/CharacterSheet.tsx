@@ -236,12 +236,13 @@ export default function CharacterSheetFull({ data = defaultSectionData.stats, an
                   href={item.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ fontSize: '0.68rem', opacity: 0.7, color: fg2, textDecoration: 'underline' }}
+                  className="tap-target-text"
+                  style={{ fontSize: '0.68rem', color: fg2, textDecoration: 'underline' }}
                 >
                   — {item.detail}
                 </a>
               ) : (
-                <span style={{ fontSize: '0.68rem', opacity: 0.7 }}>— {item.detail}</span>
+                <span style={{ fontSize: '0.68rem' }}>— {item.detail}</span>
               )}
             </div>
           ))}

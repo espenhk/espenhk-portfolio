@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { toast } from 'sonner';
 import { ArrowDown, ArrowUp, Copy, Download, Eye, EyeOff, History, LogOut, Plus, Trash2, Upload, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 import { Button } from '@/components/ui/button';
 import { fetchDoc, saveDoc } from '@/cms/api';
 import { makeDefaultDoc, newSectionData, sectionTypeLabels } from '@/cms/defaults';
@@ -39,7 +40,7 @@ function Editor() {
     setSaving('saving');
     const t = setTimeout(async () => {
       try { await saveDoc('draft', doc); setSaving('saved'); }
-      catch (e: any) { setSaving('idle'); toast.error(`Could not save draft: ${e.message}`); }
+      catch (e) { setSaving('idle'); toast.error(`Could not save draft: ${(e as Error).message}`); }
     }, 700);
     return () => clearTimeout(t);
   }, [doc]);
@@ -55,9 +56,9 @@ function Editor() {
     try {
       await saveDoc('draft', doc);
       await saveDoc('published', doc);
-      await supabase.from('cms_revisions').insert({ doc: doc as any, note: 'Published' });
+      await supabase.from('cms_revisions').insert({ doc: doc as unknown as Json, note: 'Published' });
       toast.success('Published. The live site now shows these changes.');
-    } catch (e: any) { toast.error(`Publish failed: ${e.message}`); }
+    } catch (e) { toast.error(`Publish failed: ${(e as Error).message}`); }
   };
 
   const loadHistory = async () => {

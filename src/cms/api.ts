@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 import { useQuery } from '@tanstack/react-query';
 import { createContext, useContext } from 'react';
 import { makeDefaultDoc } from './defaults';
@@ -15,7 +16,7 @@ export async function fetchDoc(id: 'draft' | 'published'): Promise<CmsDoc | null
 
 export async function saveDoc(id: 'draft' | 'published', doc: CmsDoc) {
   const { error } = await supabase.from('cms_documents')
-    .upsert({ id, doc: doc as any, updated_at: new Date().toISOString() });
+    .upsert({ id, doc: doc as unknown as Json, updated_at: new Date().toISOString() });
   if (error) throw error;
 }
 

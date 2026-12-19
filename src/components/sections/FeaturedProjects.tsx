@@ -1,6 +1,6 @@
 import { useTheme } from '@/context/ThemeContext';
 import { useQuery } from '@tanstack/react-query';
-import { fetchGitHubRepos, PAGES_INDEX_URL } from '@/lib/github';
+import { fetchGitHubRepos, GitHubRateLimitError, shouldRetryRepos, PAGES_INDEX_URL } from '@/lib/github';
 import { resolveProjects, configToOverrides, type Project } from '@/lib/resolveProjects';
 import { defaultSectionData } from '@/cms/defaults';
 import type { ProjectsData } from '@/cms/types';
@@ -75,6 +75,7 @@ function CompactProject({ project, index, visible, theme, isDark }: {
                 rel="noopener noreferrer"
                 onClick={e => e.stopPropagation()}
                 title="Open the live page"
+                className="tap-target-text"
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 4,
                   fontFamily: theme.fonts.mono, fontSize: '0.6rem',
@@ -160,20 +161,24 @@ function CompactProject({ project, index, visible, theme, isDark }: {
                   href={project.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={`${project.title} on GitHub`}
+                  className="tap-target"
                   style={{ color: fg2, display: 'flex', alignItems: 'center', gap: 3 }}
                   onClick={e => e.stopPropagation()}
                 >
-                  <Github size={14} />
+                  <Github size={14} aria-hidden="true" />
                 </a>
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${project.title} live page`}
+                    className="tap-target"
                     style={{ color: fg2, display: 'flex', alignItems: 'center', gap: 3 }}
                     onClick={e => e.stopPropagation()}
                   >
-                    <ExternalLink size={14} />
+                    <ExternalLink size={14} aria-hidden="true" />
                   </a>
                 )}
               </div>
@@ -220,7 +225,7 @@ export default function FeaturedProjects({ data = defaultSectionData.projects, a
     queryKey: ['github-repos', data.githubUsername],
     queryFn: () => fetchGitHubRepos(data.githubUsername),
     staleTime: 1000 * 60 * 30,
-    retry: 2,
+    retry: shouldRetryRepos,
   });
 
   const resolved = repos ? resolveProjects(repos, configToOverrides(data)) : undefined;
@@ -267,6 +272,7 @@ export default function FeaturedProjects({ data = defaultSectionData.projects, a
           }}>
             <button
               type="button"
+              className="tap-target"
               aria-pressed={liveOnly}
               onClick={() => setLiveOnly(v => !v)}
               style={{
@@ -285,6 +291,7 @@ export default function FeaturedProjects({ data = defaultSectionData.projects, a
               href={PAGES_INDEX_URL}
               target="_blank"
               rel="noopener noreferrer"
+              className="tap-target-text"
               style={{ color: p.tertiaryInk, textDecoration: 'none' }}
             >
               All live project pages →
@@ -305,7 +312,20 @@ export default function FeaturedProjects({ data = defaultSectionData.projects, a
             fontFamily: theme.fonts.mono,
             fontSize: '0.85rem',
           }}>
-            Failed to load projects. GitHub API may be rate-limited.
+            {error instanceof GitHubRateLimitError
+              ? "Couldn't load projects: GitHub's rate limit was reached. Try again in a little while."
+              : "Couldn't load projects from GitHub right now."}
+          </p>
+        )}
+
+        {projects && projects.length === 0 && !error && (
+          <p style={{
+            textAlign: 'center',
+            color: p.fg2,
+            fontFamily: theme.fonts.mono,
+            fontSize: '0.85rem',
+          }}>
+            No projects to show right now.
           </p>
         )}
 

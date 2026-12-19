@@ -55,14 +55,14 @@ export function normalizeDoc(raw: unknown): CmsDoc {
   const sections = Array.isArray(r.sections)
     ? r.sections.filter(s => s && KNOWN.has((s as Section).type)).map(s => {
         const type = s.type as SectionType;
-        const data = { ...(defaultSectionData[type] as object), ...((s.data as object) ?? {}) } as any;
+        const data = { ...(defaultSectionData[type] as object), ...((s.data as object) ?? {}) } as Record<string, unknown>;
         if (type === 'hero') data.parts = normalizeHeroParts(data.parts);
         if (type === 'projects') delete data.titles; // legacy: repo names always come from GitHub
         if (type === 'stats') {
-          data.stats = (data.stats ?? []).map((st: any) => ({ ...st, value: clampStat(Number(st.value)) }));
-          data.categories = (data.categories ?? []).map((cat: StatsCategory) => ({ ...cat, color: normalizeCategoryColor(cat.color) }));
+          data.stats = ((data.stats ?? []) as { value: unknown }[]).map(st => ({ ...st, value: clampStat(Number(st.value)) }));
+          data.categories = ((data.categories ?? []) as StatsCategory[]).map((cat: StatsCategory) => ({ ...cat, color: normalizeCategoryColor(cat.color) }));
         }
-        return { id: String(s.id || crypto.randomUUID()), type, visible: s.visible !== false, data } as Section;
+        return { id: String(s.id || crypto.randomUUID()), type, visible: s.visible !== false, data } as unknown as Section;
       })
     : [];
   if (sections.length === 0) return def;

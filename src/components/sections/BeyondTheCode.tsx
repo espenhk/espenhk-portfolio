@@ -199,10 +199,12 @@ export default function BeyondTheCode() {
                           href={item.link}
                           target="_blank"
                           rel="noopener noreferrer"
+                          aria-label={`Open ${item.title}`}
+                          className="tap-target-inline"
                           style={{ marginLeft: 4, color: colorInk, opacity: 0.8 }}
                           onClick={e => e.stopPropagation()}
                         >
-                          <ExternalLink size={12} style={{ display: 'inline', verticalAlign: 'middle' }} />
+                          <ExternalLink size={12} aria-hidden="true" />
                         </a>
                       )}
                     </p>
